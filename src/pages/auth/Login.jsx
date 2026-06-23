@@ -2,14 +2,48 @@ import React, { useState } from 'react';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Mail, Lock, Shield, ArrowRight, Phone } from 'lucide-react';
+import api from '../../services/api'; // Notre configuration Axios
 
  const Login = () => {
 //   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
-  const handleClassicLogin = (e) => {
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const navigate = useNavigate();
+
+
+  const handleClassicLogin = async (e) => {
     e.preventDefault();
-    console.log('Connexion classique avec :', phone, password);
+    setLoading(true);
+    setErrorMsg('');
+
+    try{
+      // Appel vers ton endpoint Laravel (ex: /login)
+      const response = await api.post('/login', {
+        phone: phone,
+        password: password
+      });
+
+      // On récupère le token et le rôle renvoyés par ton backend Laravel
+      const { token, role } = response.data;
+
+      // Sauvegarde locale de la session
+      localStorage.setItem('token', token);
+      localStorage.setItem('role', role);
+
+      // Redirection automatique et dynamique selon le rôle de l'utilisateur connecté
+      if (role === 'admin') navigate('/admin/dashboard'); 
+      else if (role === 'company') navigate('/recruiter/dashboard');
+      else navigate('/candidate/dashboard');
+
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.response?.data?.message || 'Numéro de téléphone ou mot de passe incorrect.');
+    } finally {
+      setLoading(false);
+    }
+    // console.log('Connexion classique avec :', phone, password);
     // Futur traitement API NexCandidate
   };
 
