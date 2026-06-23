@@ -3,7 +3,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Mail, Lock, Shield, ArrowRight, Phone } from 'lucide-react';
 
-export const Login = () => {
+ const Login = () => {
 //   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
@@ -128,9 +128,19 @@ export const Login = () => {
             </Button>
           </form>
 
+          {/* Lien vers l'inscription */}
+          <div className="text-center text-sm text-slate-500 pt-2">
+            Nouveau sur la plateforme ?{' '}
+            <a href="/register" className="font-medium text-[#1d4ed8] hover:underline">
+              Créer un compte
+            </a>
+          </div>
+
         </div>
       </div>
 
     </div>
   );
 };
+
+export default Login;

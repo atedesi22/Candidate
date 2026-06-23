@@ -3,7 +3,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, ArrowLeft, Users } from 'lucide-react';
 
-export const Register = () => {
+ const Register = () => {
   const [step, setStep] = useState(1);
   const [role, setRole] = useState(''); // 'candidate' ou 'company'
 
@@ -42,10 +42,10 @@ export const Register = () => {
           <Shield className="h-6 w-6 text-[#3b82f6]" /> NEXCANDIDATE
         </div>
         <div className="relative z-10 max-w-md">
-          <h1 className="text-4xl font-extrabold tracking-tight mb-4">Propulsez votre avenir au Canada.</h1>
-          <p className="text-slate-400 text-lg">Évaluation intelligente et matching ciblé pour les candidats et les recruteurs.</p>
+          <h1 className="text-4xl font-extrabold tracking-tight mb-4">Recrutez les meilleurs talents pour le monde de l'emploi.</h1>
+          <p className="text-slate-400 text-lg">Une plateforme d'évaluation et de matching intelligente conçue pour connecter instantanément les employeurs aux profils qualifiés.</p>
         </div>
-        <div className="relative z-10 text-sm text-slate-500">&copy; 2026 NexCandidate Inc.</div>
+        <div className="relative z-10 text-sm text-slate-500">&copy; 2026 NexCandidate Inc. Tous droits réservés</div>
       </div>
 
       {/* DROITE : Le Stepper de Formulaire */}
@@ -159,7 +159,7 @@ export const Register = () => {
           {/* Redirection Login globale */}
           {step === 1 && (
             <div className="text-center text-sm text-slate-500 pt-2">
-              Déjà inscrit ? <a href="#" className="font-medium text-[#1d4ed8] hover:underline">Se connecter</a>
+              Déjà inscrit ? <a href="/login" className="font-medium text-[#1d4ed8] hover:underline">Se connecter</a>
             </div>
           )}
 
@@ -169,3 +169,5 @@ export const Register = () => {
     </div>
   );
 };
+
+export default Register;
