@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const Input = React.forwardRef(({ label, error, icon: Icon, className = '', id, ...props }, ref) => {
+export const Input = React.forwardRef(({ label, error, icon: Icon, className = '', id, autoComplete, ...props }, ref) => {
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
@@ -19,11 +19,12 @@ export const Input = React.forwardRef(({ label, error, icon: Icon, className = '
         <input
           id={id}
           ref={ref}
+          autoComplete={autoComplete} // <-- AJOUTE CETTE LIGNE ICI
           className={`block w-full rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0
             ${Icon ? 'pl-10' : 'pl-3'} pr-3 py-2.5
             ${error 
               ? 'border-red-300 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500' 
-              : 'border-slate-300 text-slate-900 placeholder-slate-400 focus:ring-[#1d4ed8] focus:border-[#1d4ed8]'
+              : 'border-slate-300 text-slate-900 placeholder-slate-400 focus:ring-brand focus:border-brand'
             } 
             ${className}`}
           {...props}

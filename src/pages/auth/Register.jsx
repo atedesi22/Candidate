@@ -2,21 +2,26 @@ import React, { useState } from 'react';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, ArrowLeft, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
  const Register = () => {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [role, setRole] = useState(''); // 'candidate' ou 'company'
+  const [role_id, setrole_id] = useState(''); // 'candidate' ou 'company'
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   // Données du formulaire
   const [formData, setFormData] = useState({
+    // name: '',
     firstName: '',
-    lastName: '',
     email: '',
     phone: '',
     companyName: '',
     companySize: '',
     password: '',
     confirmPassword: ''
+    // role_id_id: ''
   });
 
   const handleChange = (e) => {
@@ -26,11 +31,81 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
   const nextStep = () => setStep((prev) => prev + 1);
   const prevStep = () => setStep((prev) => prev - 1);
 
-  const handleSubmit = (e) => {
+  // const handleSubmit = (e) => {
+  //   e.preventDefault();
+  //   console.log("Fin de l'inscription ! Rôle :", role_id, "Données :", formData);
+  //   // Ici, redirection vers le login
+  // };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Fin de l'inscription ! Rôle :", role, "Données :", formData);
-    // Ici, redirection vers le login
-  };
+
+    if (formData.password !== formData.confirmPassword) {
+      setErrorMsg('Les mots de passe ne correspondent pas.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg('');
+
+    try {
+      // On prépare les données à envoyer à ton endpoint Laravel (ex: /register)
+      const payload = {
+        name: formData.firstName,
+        email: formData.email,
+        phone: formData.phone,
+        role_id_id: role_id,
+        password: formData.password,
+        // Données d'entreprise envoyées uniquement si c'est une entreprise
+        ...(role_id === 'company' && {
+          company_name: formData.companyName,
+          company_size: formData.companySize
+        })
+      };
+
+      await api.post('/register', payload);
+
+      // Inscription réussie -> On redirige vers le login pour qu'il se connecte avec son numéro
+      console.log("Inscription validée par Laravel !");
+      navigate('/login');
+
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.response?.data?.message || "Une erreur est survenue lors de l'inscription.");
+    } finally {
+      setLoading(false);
+    }
+
+
+    // // SIMULATION DE TEST CORRIGÉE
+    // try {
+    //   // Création du payload pour éviter l'erreur de variable indéfinie
+    //   const payload = {
+    //     name: formData.firstName,
+    //     email: formData.email,
+    //     phone: formData.phone,
+    //     role_id_id: role_id,
+    //     password: formData.password,
+    //     ...(role_id === 'company' && {
+    //       company_name: formData.companyName,
+    //       company_size: formData.companySize
+    //     })
+    //   };
+
+    //   console.log("Payload complet envoyé :", payload);
+      
+    //   // Simulation attente réseau
+    //   await new Promise(resolve => setTimeout(resolve, 2000));
+      
+    //   console.log("Simulation réussie ! Redirection...");
+    //   navigate('/login');
+    // } catch (err) {
+    //   setErrorMsg("Erreur d'inscription simulée");
+    // } finally {
+    //   setLoading(false);
+    // }
+
+  }
 
   return (
     <div className="min-h-screen w-full flex bg-white">
@@ -54,11 +129,11 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
           
           {/* Indicateur de progression visuel */}
           <div className="flex items-center justify-between text-xs text-slate-400 font-medium uppercase tracking-wider mb-2">
-            <span>Étape {step} sur {role === 'company' ? '4' : '3'}</span>
+            <span>Étape {step} sur {role_id === 'company' ? '4' : '3'}</span>
             <div className="flex gap-1 h-1.5 w-24 bg-slate-100 rounded-full overflow-hidden">
               <div 
                 className="bg-[#1d4ed8] transition-all duration-300" 
-                style={{ width: `${(step / (role === 'company' ? 4 : 3)) * 100}%` }}
+                style={{ width: `${(step / (role_id === 'company' ? 4 : 3)) * 100}%` }}
               />
             </div>
           </div>
@@ -71,11 +146,11 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
                 <p className="text-sm text-slate-500 mt-1">Vos informations personnelles de contact.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <Input id="firstName" label="Prénom" placeholder="John" icon={User} value={formData.firstName} onChange={handleChange} />
-                <Input id="lastName" label="Nom" placeholder="Doe" icon={User} value={formData.lastName} onChange={handleChange} />
+                {/* <Input id="firstName" label="Prénom" placeholder="John" icon={User} value={formData.firstName} onChange={handleChange} /> */}
+                <Input id="firstName" autoComplete="family-name" label="Nom" placeholder="Doe" icon={User} value={formData.firstName} onChange={handleChange} />
               </div>
-              <Input id="email" label="Adresse Email" type="email" placeholder="john@example.com" icon={Mail} value={formData.email} onChange={handleChange} />
-              <Input id="phone" label="Numéro de Téléphone" type="tel" placeholder="+237 6xx xxx xxx" icon={Phone} value={formData.phone} onChange={handleChange} />
+              <Input id="email" autoComplete="email" label="Adresse Email" type="email" placeholder="john@example.com" icon={Mail} value={formData.email} onChange={handleChange} />
+              <Input id="phone" autoComplete="tel" label="Numéro de Téléphone" type="tel" placeholder="+237 6xx xxx xxx" icon={Phone} value={formData.phone} onChange={handleChange} />
               
               <Button onClick={nextStep} className="w-full py-3" icon={ArrowRight} iconPosition="right">Continuer</Button>
             </div>
@@ -91,10 +166,10 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
               <div className="grid grid-cols-1 gap-4">
                 <button
                   type="button"
-                  onClick={() => setRole('candidate')}
-                  className={`flex items-center gap-4 p-4 rounded-xl border text-left transition-all ${role === 'candidate' ? 'border-[#1d4ed8] bg-blue-50/50 ring-2 ring-[#1d4ed8]/20' : 'border-slate-200 hover:border-slate-300'}`}
+                  onClick={() => setrole_id('candidate')}
+                  className={`flex items-center gap-4 p-4 rounded-xl border text-left transition-all ${role_id === 'candidate' ? 'border-[#1d4ed8] bg-blue-50/50 ring-2 ring-[#1d4ed8]/20' : 'border-slate-200 hover:border-slate-300'}`}
                 >
-                  <div className={`p-3 rounded-lg ${role === 'candidate' ? 'bg-[#1d4ed8] text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  <div className={`p-3 rounded-lg ${role_id === 'candidate' ? 'bg-[#1d4ed8] text-white' : 'bg-slate-100 text-slate-600'}`}>
                     <Briefcase className="h-6 w-6" />
                   </div>
                   <div>
@@ -105,10 +180,10 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
 
                 <button
                   type="button"
-                  onClick={() => setRole('company')}
-                  className={`flex items-center gap-4 p-4 rounded-xl border text-left transition-all ${role === 'company' ? 'border-[#1d4ed8] bg-blue-50/50 ring-2 ring-[#1d4ed8]/20' : 'border-slate-200 hover:border-slate-300'}`}
+                  onClick={() => setrole_id('company')}
+                  className={`flex items-center gap-4 p-4 rounded-xl border text-left transition-all ${role_id === 'company' ? 'border-[#1d4ed8] bg-blue-50/50 ring-2 ring-[#1d4ed8]/20' : 'border-slate-200 hover:border-slate-300'}`}
                 >
-                  <div className={`p-3 rounded-lg ${role === 'company' ? 'bg-[#1d4ed8] text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  <div className={`p-3 rounded-lg ${role_id === 'company' ? 'bg-[#1d4ed8] text-white' : 'bg-slate-100 text-slate-600'}`}>
                     <Building className="h-6 w-6" />
                   </div>
                   <div>
@@ -119,13 +194,13 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
               </div>
               <div className="flex gap-3 pt-2">
                 <Button variant="outline" onClick={prevStep} icon={ArrowLeft}>Retour</Button>
-                <Button onClick={nextStep} className="flex-1" disabled={!role} icon={ArrowRight} iconPosition="right">Continuer</Button>
+                <Button onClick={nextStep} className="flex-1" disabled={!role_id} icon={ArrowRight} iconPosition="right">Continuer</Button>
               </div>
             </div>
           )}
 
           {/* ---------------- ÉTAPE 3 : INFOS PRO (ENTREPRISE UNIQUEMENT) ---------------- */}
-          {step === 3 && role === 'company' && (
+          {step === 3 && role_id === 'company' && (
             <div className="space-y-5">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Votre Entreprise</h2>
@@ -141,17 +216,18 @@ import { User, Mail, Phone, Briefcase, Building, Shield, Lock, ArrowRight, Arrow
           )}
 
           {/* ---------------- ÉTAPE FINALE : MOT DE PASSE (Candidat Étape 3, Entreprise Étape 4) ---------------- */}
-          {((step === 3 && role === 'candidate') || (step === 4 && role === 'company')) && (
+          {((step === 3 && role_id === 'candidate') || (step === 4 && role_id === 'company')) && (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Sécurisez votre compte</h2>
                 <p className="text-sm text-slate-500 mt-1">Créez votre mot de passe secret.</p>
               </div>
-              <Input id="password" label="Mot de passe" type="password" placeholder="••••••••" icon={Lock} value={formData.password} onChange={handleChange} required />
-              <Input id="confirmPassword" label="Confirmer le mot de passe" type="password" placeholder="••••••••" icon={Lock} value={formData.confirmPassword} onChange={handleChange} required />
+              <Input id="password" autoComplete="new-password" label="Mot de passe" type="password" placeholder="••••••••" icon={Lock} value={formData.password} onChange={handleChange} required />
+              <Input id="confirmPassword" autoComplete="new-password" label="Confirmer le mot de passe" type="password" placeholder="••••••••" icon={Lock} value={formData.confirmPassword} onChange={handleChange} required />
               <div className="flex gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={prevStep} icon={ArrowLeft}>Retour</Button>
-                <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 focus:ring-green-500">Finaliser l'inscription</Button>
+                {/* <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 focus:ring-green-500">Finaliser l'inscription</Button> */}
+                <button type="submit" className="w-full bg-green-600 text-white p-3 rounded-lg">Finaliser</button>
               </div>
             </form>
           )}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import api from '../../services/api'; // Ton instance Axios
 import { 
   Briefcase, Users, LayoutDashboard, User, 
   Settings, LogOut, Menu, X, Shield, Star, FileText
@@ -31,9 +32,27 @@ export const AppLayout = ({ children, role = 'recruiter' }) => {
 
   const currentMenu = menus[role] || menus.candidate;
 
-  const handleLogout = () => {
-    console.log('Déconnexion...');
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      // 1. Appel au serveur Laravel pour invalider le token
+      // Note : Axios doit envoyer le token dans les headers (géré par ton fichier api.js)
+      await api.post('/logout');
+      console.log("Déconnexion réussie côté serveur.");
+    } catch (err) {
+      // Même si le serveur renvoie une erreur (token déjà expiré par exemple),
+      // on continue le nettoyage côté frontend pour ne pas bloquer l'utilisateur.
+      console.error("Erreur lors de la déconnexion backend :", err);
+    } finally {
+      // 2. Nettoyage complet du localStorage du navigateur
+      localStorage.removeItem('token');
+      localStorage.removeItem('role_id');
+      
+      // Optionnel : si tu stockes d'autres infos (ex: user_data)
+      // localStorage.clear(); // Supprime TOUT le stockage si besoin
+
+      // 3. Redirection stricte vers la page de connexion
+      navigate('/login');
+    }
   };
 
   return (

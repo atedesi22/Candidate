@@ -3,6 +3,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Mail, Lock, Shield, ArrowRight, Phone } from 'lucide-react';
 import api from '../../services/api'; // Notre configuration Axios
+import { useNavigate } from 'react-router-dom';
 
  const Login = () => {
 //   const [email, setEmail] = useState('');
@@ -25,17 +26,52 @@ import api from '../../services/api'; // Notre configuration Axios
         password: password
       });
 
+      // 1. Ajoute cette ligne pour inspecter la réponse exacte dans ta console (F12)
+console.log("Réponse brute de Laravel :", response.data);
+
+// 2. Extraction sécurisée
+      const token = response.data.token;
+      const role_id = response.data.role_id 
+                   || response.data.user?.role_id 
+                   || response.data.user?.role;
+
+      console.log("Extraction finale - Token présent :", !!token);
+      console.log("Extraction finale - Valeur brute du role_id :", role_id);
+
       // On récupère le token et le rôle renvoyés par ton backend Laravel
-      const { token, role } = response.data;
+      // const { token, role_id } = response.data;
 
-      // Sauvegarde locale de la session
+      if (!role_id) {
+    setErrorMsg("Le backend n'a renvoyé aucun rôle pour cet utilisateur.");
+    setLoading(false);
+    return;
+  }
+
+      // Sauvegarde locale brute de la session
       localStorage.setItem('token', token);
-      localStorage.setItem('role', role);
+      localStorage.setItem('role_id', role_id);
 
-      // Redirection automatique et dynamique selon le rôle de l'utilisateur connecté
-      if (role === 'admin') navigate('/admin/dashboard'); 
-      else if (role === 'company') navigate('/recruiter/dashboard');
-      else navigate('/candidate/dashboard');
+      // On nettoie la valeur (on enlève les espaces et on met en minuscules si c'est du texte)
+      const cleanRole = role_id.toString().trim().toLowerCase();
+      console.log("Valeur nettoyée pour l'aiguillage :", cleanRole);
+
+      // Aiguillage hybride (Gère les IDs numériques ET les chaînes de caractères textuelles)
+      if (cleanRole === '1' || cleanRole === 'admin' || cleanRole === 'superadmin') {
+        console.log("Redirection vers : /admin/dashboard");
+        navigate('/admin/dashboard');
+      } 
+      else if (cleanRole === '2' || cleanRole === 'candidate' || cleanRole === 'candidat') {
+        console.log("Redirection vers : /candidate/dashboard");
+        navigate('/candidate/dashboard');
+      } 
+      else if (cleanRole === '3' || cleanRole === 'company' || cleanRole === 'recruiter' || cleanRole === 'recruteur') {
+        console.log("Redirection vers : /recruiter/dashboard");
+        navigate('/recruiter/dashboard');
+      } 
+      else {
+        console.error("Échec critique de l'aiguillage. Rôle non reconnu :", cleanRole);
+        setErrorMsg("Votre compte possède un rôle non configuré pour la redirection.");
+      }
 
     } catch (err) {
       console.error(err);
@@ -45,6 +81,33 @@ import api from '../../services/api'; // Notre configuration Axios
     }
     // console.log('Connexion classique avec :', phone, password);
     // Futur traitement API NexCandidate
+
+    // SIMULATION DE TEST
+// try {
+//   console.log("Données envoyées :", { phone, password });
+  
+//   // Simuler un délai réseau de 1 seconde
+//   await new Promise(resolve => setTimeout(resolve, 3000));
+
+//   // Simuler une réponse réussie du serveur
+//   const fakeResponse = {
+//     data: {
+//       token: "mock_jwt_token_nova_12345",
+//       role_id: "candidate" // Teste aussi avec "company" ou "admin" pour voir la redirection !
+//     }
+//   };
+
+//   const { token, role_id } = fakeResponse.data;
+//   localStorage.setItem('token', token);
+//   localStorage.setItem('role_id', role_id);
+
+//   if (role_id === 'admin') navigate('/admin/dashboard');
+//   else if (role_id === 'company') navigate('/recruiter/dashboard');
+//   else navigate('/candidate/dashboard');
+
+// } catch (err) {
+//   setErrorMsg('Erreur simulée');
+// }
   };
 
   const handleNovaVerseLogin = () => {
@@ -132,6 +195,7 @@ import api from '../../services/api'; // Notre configuration Axios
               id="phone"
               label="Numéro de téléphone"
               type="tel"
+              autoComplete="tel"
               placeholder="06 00 00 00 00"
               icon={Phone}
               value={phone}
@@ -144,6 +208,7 @@ import api from '../../services/api'; // Notre configuration Axios
                 id="password"
                 label="Mot de passe"
                 type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 icon={Lock}
                 value={password}
@@ -157,8 +222,22 @@ import api from '../../services/api'; // Notre configuration Axios
               </div>
             </div>
 
-            <Button type="submit" variant="primary" className="w-full py-3 mt-2" icon={ArrowRight} iconPosition="right">
-              Se connecter
+            {/* Affichage de l'erreur système ou Laravel */}
+{errorMsg && (
+  <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100 text-center mb-4">
+    {errorMsg}
+  </div>
+)}
+
+            <Button 
+              type="submit" 
+              variant="primary" 
+              className="w-full py-3 mt-2" 
+              disabled={loading}
+              icon={ArrowRight} 
+              iconPosition="right"
+            >
+              {loading ? 'Connexion en cours...' : 'Se connecter'}
             </Button>
           </form>
 

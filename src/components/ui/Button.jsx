@@ -2,6 +2,7 @@ import React from 'react';
 
 export const Button = ({
   children,
+  type = 'button', // On met 'button' par défaut, mais on accepte 'submit'
   variant = 'primary',
   isLoading = false,
   icon: Icon,
@@ -26,6 +27,7 @@ export const Button = ({
       className={`${baseStyles} ${variants[variant]} ${className}`}
       disabled={disabled || isLoading}
       {...props}
+      type={type} // <-- TRÈS IMPORTANT : cette ligne doit exister !
     >
       {isLoading && (
         <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
